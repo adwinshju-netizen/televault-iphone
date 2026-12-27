@@ -24,16 +24,19 @@ import UniformTypeIdentifiers
 // tested on Edwin's iPhone. The in-app file manager is the
 // guaranteed surface; Files-app integration is a bonus until proven.
 
-final class FileProviderExtension: NSFileProviderReplicatedExtension {
+final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
+    private let domain: NSFileProviderDomain
+
     required init(domain: NSFileProviderDomain) {
-        super.init(domain: domain)
+        self.domain = domain
+        super.init()
     }
 
-    override func invalidate() {
+    func invalidate() {
         // Phase 2: cancel TDLib requests owned by this extension.
     }
 
-    override func item(for identifier: NSFileProviderItemIdentifier,
+    func item(for identifier: NSFileProviderItemIdentifier,
                        request: NSFileProviderRequest,
                        completionHandler: @escaping (NSFileProviderItem?, Error?) -> Void) {
         // Phase 2: look the identifier up in the App Group manifest.
@@ -44,12 +47,12 @@ final class FileProviderExtension: NSFileProviderReplicatedExtension {
         }
     }
 
-    override func enumerator(for containerItemIdentifier: NSFileProviderItemIdentifier,
+    func enumerator(for containerItemIdentifier: NSFileProviderItemIdentifier,
                              request: NSFileProviderRequest) throws -> NSFileProviderEnumerator {
         FileProviderEnumerator(containerIdentifier: containerItemIdentifier)
     }
 
-    override func fetchContents(for itemIdentifier: NSFileProviderItemIdentifier,
+    func fetchContents(for itemIdentifier: NSFileProviderItemIdentifier,
                                 version: NSFileProviderItemVersion?,
                                 request: NSFileProviderRequest,
                                 completionHandler: @escaping (URL?, NSFileProviderItem?, Error?) -> Void) -> Progress {
@@ -58,7 +61,7 @@ final class FileProviderExtension: NSFileProviderReplicatedExtension {
         return Progress(totalUnitCount: 1)
     }
 
-    override func createItem(basedOn itemTemplate: NSFileProviderItem,
+    func createItem(basedOn itemTemplate: NSFileProviderItem,
                              fields: NSFileProviderItemFields,
                              contents url: URL?,
                              options: NSFileProviderCreateItemOptions = [],
@@ -69,7 +72,7 @@ final class FileProviderExtension: NSFileProviderReplicatedExtension {
         return Progress(totalUnitCount: 1)
     }
 
-    override func modifyItem(_ item: NSFileProviderItem,
+    func modifyItem(_ item: NSFileProviderItem,
                              baseVersion version: NSFileProviderItemVersion,
                              changedFields: NSFileProviderItemFields,
                              contents newContents: URL?,
@@ -81,7 +84,7 @@ final class FileProviderExtension: NSFileProviderReplicatedExtension {
         return Progress(totalUnitCount: 1)
     }
 
-    override func deleteItem(identifier: NSFileProviderItemIdentifier,
+    func deleteItem(identifier: NSFileProviderItemIdentifier,
                              baseVersion version: NSFileProviderItemVersion,
                              options: NSFileProviderDeleteItemOptions = [],
                              request: NSFileProviderRequest,
