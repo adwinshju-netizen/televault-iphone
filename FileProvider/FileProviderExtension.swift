@@ -38,13 +38,14 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension {
 
     func item(for identifier: NSFileProviderItemIdentifier,
                        request: NSFileProviderRequest,
-                       completionHandler: @escaping (NSFileProviderItem?, Error?) -> Void) {
+                       completionHandler: @escaping (NSFileProviderItem?, Error?) -> Void) -> Progress {
         // Phase 2: look the identifier up in the App Group manifest.
         if identifier == .rootContainer {
             completionHandler(TeleVaultFileProviderItem.root, nil)
         } else {
             completionHandler(nil, NSFileProviderError(.noSuchItem))
         }
+        return Progress(totalUnitCount: 1)
     }
 
     func enumerator(for containerItemIdentifier: NSFileProviderItemIdentifier,
