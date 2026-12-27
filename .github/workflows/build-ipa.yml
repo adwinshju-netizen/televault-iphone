@@ -1,0 +1,65 @@
+# TeleVault — unsigned IPA build on a GitHub cloud Mac.
+# No own Mac needed, no secrets, no Apple ID in this workflow.
+# The IPA is UNSIGNED on purpose: SideStore re-signs it on Edwin's
+# iPhone with his own free Apple ID.
+name: Build unsigned IPA (SideStore)
+
+on:
+  workflow_dispatch:   # manual trigger only — Actions tab -> Run workflow
+
+permissions:
+  contents: read
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Run core unit tests (macOS, fast sanity check)
+        run: swift test --package-path Packages/TeleVaultCore
+
+      - name: Build app for iPhone (unsigned)
+        run: |
+          xcodebuild build \
+            -project TeleVault.xcodeproj \
+            -scheme TeleVault \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/TeleVault.app"
+          test -d "$APP_PATH"
+          rm -rf Payload TeleVault-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          # Strip any stray signature so SideStore re-signs cleanly.
+          rm -rf Payload/TeleVault.app/_CodeSignature
+          zip -qry TeleVault-unsigned.ipa Payload
+          ls -lh TeleVault-unsigned.ipa
+          unzip -l TeleVault-unsigned.ipa | head -30
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TeleVault-unsigned-ipa
+          path: TeleVault-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

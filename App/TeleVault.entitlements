@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- App Group shared with the File Provider extension.
+	     Phase 2 stores manifest.json + TDLib database here so the
+	     extension can list files without the main app running.
+	     With a free Personal Team, Xcode may ask you to rename this
+	     group if the name is taken — rename it in BOTH entitlements
+	     files and the extension Info.plist, keeping them identical. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.edwin.televault</string>
+	</array>
+</dict>
+</plist>
